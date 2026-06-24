@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Game Học Tập Sinh Học</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --bg-color: #EEF2F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, rgba(79, 70, 229, 0.1), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.1), transparent 40%);
+            color: var(--text-main);
+            overscroll-behavior-y: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            max-height: 900px;
+            background-color: var(--card-bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 768px) {
+            #app-container {
+                height: 95vh;
+                border-radius: 24px;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            padding: 30px;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .admin-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #F3F4F6;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            z-index: 10;
+        }
+        .admin-btn:hover { background: #E5E7EB; transform: rotate(45deg); }
+
+        .hero-img {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 50%;
+            margin: 40px auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        h1#game-main-title {
+            text-align: center;
+            color: var(--primary);
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+
+        .input-group { margin-bottom: 25px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 16px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+            background: #F9FAFB;
+            appearance: none;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #FFF; }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            min-height: 56px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .btn:active:not(:disabled) { transform: scale(0.98); box-shadow: none; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-outline { background-color: transparent; color: var(--primary); border: 2px solid var(--primary); margin-top: 15px; box-shadow: none;}
+        .btn-danger { background-color: var(--danger); }
+        .btn-success { background-color: var(--secondary); }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #F3F4F6;
+        }
+        .timer { font-weight: bold; font-size: 22px; color: var(--danger); display: flex; align-items: center; gap: 8px;}
+        .progress-container { width: 100%; height: 10px; background-color: #E5E7EB; border-radius: 5px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: var(--primary); width: 0%; transition: width 0.4s ease; }
+        
+        .question-box { font-size: 20px; font-weight: 700; margin-bottom: 30px; line-height: 1.5; color: #111827; }
+        
+        .options { display: flex; flex-direction: column; gap: 15px; }
+        .option {
+            padding: 20px;
+            border: 2px solid #E5E7EB;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            background-color: white;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.4;
+            min-height: 60px;
+        }
+        .option:hover:not(:disabled) { border-color: var(--primary); background-color: #EEF2FF; }
+        .option.correct { background-color: #D1FAE5; border-color: var(--secondary); color: #065F46; font-weight: bold; }
+        .option.wrong { background-color: #FEE2E2; border-color: var(--danger); color: #991B1B; }
+        .option:disabled { cursor: default; }
+
+        .explanation-popup {
+            background-color: #DBEAFE; border-left: 5px solid var(--primary);
+            padding: 15px 20px; border-radius: 8px; margin-top: 20px;
+            font-size: 16px; color: #1E3A8A; display: none; animation: fadeIn 0.3s; line-height: 1.5;
+        }
+
+        #next-btn-container { margin-top: 30px; display: none; }
+
+        #confetti-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 100;
+        }
+
+        .certificate {
+            border: 8px double var(--primary);
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            background: #fffafa;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .cert-header { font-size: 28px; font-weight: 900; color: var(--primary); text-transform: uppercase; margin-bottom: 10px;}
+        .cert-sub { font-size: 16px; color: var(--text-muted); margin-bottom: 20px; }
+        .cert-name { font-size: 32px; font-weight: bold; color: var(--text-main); margin-bottom: 5px; font-family: 'Georgia', serif;}
+        .cert-class { font-size: 18px; color: var(--primary); margin-bottom: 20px; font-weight: 600;}
+        .cert-title-award { font-size: 20px; font-weight: bold; color: var(--warning); margin-bottom: 15px; padding: 10px; background: #FEF3C7; border-radius: 8px; display: inline-block;}
+        .cert-score { font-size: 20px; margin-bottom: 30px;}
+        .cert-footer { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px dashed #CCC;}
+        .cert-sign { text-align: center; font-weight: bold; font-family: 'Georgia', serif;}
+
+        .wrong-list-container { flex: 1; overflow-y: auto; margin-bottom: 20px; border: 1px solid #E5E7EB; border-radius: 12px; padding: 15px; background: #F9FAFB;}
+        .wrong-item { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #D1D5DB; font-size: 14px; line-height: 1.5; }
+        .support-tag { display: inline-block; background: #FEE2E2; color: #DC2626; padding: 4px 10px; border-radius: 6px; font-size: 13px; margin-top: 6px; font-weight: 600; }
+
+        .table-container { overflow-y: auto; flex: 1; margin-bottom: 20px; border-radius: 12px; border: 1px solid #E5E7EB;}
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 10px; text-align: left; border-bottom: 1px solid #E5E7EB; font-size: 16px; }
+        th { background-color: #F3F4F6; position: sticky; top: 0; font-weight: 700; color: var(--text-main);}
+        .rank-1 { color: #D97706; font-weight: 900; font-size: 18px;}
+        .rank-2 { color: #4B5563; font-weight: bold; }
+        .rank-3 { color: #92400E; font-weight: bold; }
+        .current-player-row { background-color: #FEF3C7; }
+
+        .admin-section { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .admin-section h3 { margin-bottom: 15px; color: var(--primary); border-bottom: 2px solid #E5E7EB; padding-bottom: 5px;}
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .form-col { flex: 1; min-width: 150px; }
+        .color-picker { height: 50px; padding: 5px; cursor: pointer; }
+        .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-weight: bold;}
+        .toggle-row input[type="checkbox"] { width: 24px; height: 24px; cursor: pointer; }
+        
+        .q-list-item { background: #FFF; padding: 10px; border: 1px solid #CCC; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .q-actions button { padding: 5px 10px; margin-left: 5px; border: none; border-radius: 4px; cursor: pointer; color: #FFF; font-weight: bold;}
+        .btn-edit { background: var(--warning); }
+        .btn-del { background: var(--danger); }
+
+        #q-modal { display: none; position: absolute; top:0; left:0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center; padding: 20px;}
+        .q-modal-content { background: #FFF; padding: 25px; border-radius: 16px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;}
+
+        #toast {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(17, 24, 39, 0.9); color: white; padding: 12px 24px;
+            border-radius: 30px; font-size: 16px; font-weight: bold; z-index: 1000;
+            display: none; white-space: nowrap; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <canvas id="confetti-canvas"></canvas>
+    <div id="toast">Thông báo</div>
+
+    <button class="admin-btn" onclick="openAdmin()" title="Cài đặt Game">⚙️</button>
+
+    <!-- MÀN HÌNH 1: ĐĂNG NHẬP -->
+    <div id="start-screen" class="screen active">
+        <div class="hero-img">🧬</div>
+        <h1 id="ui-game-title">Thám Tử Di Truyền</h1>
+        <div class="subtitle" id="ui-game-topic">Chủ đề: Sinh học Phân tử</div>
+        
+        <div class="input-group">
+            <label for="playerName">Họ và tên học sinh (hoặc Tên Nhóm):</label>
+            <input type="text" id="playerName" placeholder="Nhập họ và tên..." autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="playerClass">Lớp:</label>
+            <input type="text" id="playerClass" placeholder="VD: 12A1" autocomplete="off">
+        </div>
+        
+        <div style="flex: 1"></div>
+        <button class="btn" id="btn-start" onclick="startGame()">BẮT ĐẦU CHƠI 🚀</button>
+    </div>
+
+    <!-- MÀN HÌNH 2: TRONG GAME -->
+    <div id="game-screen" class="screen">
+        <div class="header">
+            <div style="font-size: 18px; font-weight: 600;">Câu: <span id="q-current" style="color:var(--primary)">1</span>/<span id="q-total">30</span></div>
+            <div class="timer">⏱️ <span id="time-display">40:00</span></div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div id="question-content" class="question-box">Đang tải câu hỏi...</div>
+        <div class="options" id="options-container"></div>
+        <div id="explanation" class="explanation-popup"></div>
+
+        <div id="next-btn-container">
+            <button class="btn" onclick="nextQuestion()">Tiếp tục ⏭️</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH 3: KẾT QUẢ & CHỨNG NHẬN -->
+    <div id="result-screen" class="screen">
+        <div class="certificate">
+            <div class="cert-header">BẢNG VINH DANH</div>
+            <div class="cert-sub" id="ui-cert-content">Đã xuất sắc hoàn thành xuất sắc nhiệm vụ</div>
+            
+            <div class="cert-name" id="info-name">Nguyễn Văn A</div>
+            <div class="cert-class">Lớp: <span id="info-class">12A1</span></div>
+            
+            <div class="cert-title-award" id="cert-rank-title">🏆 THÁM TỬ TÀI BA</div>
+            
+            <div class="cert-score">
+                Kết quả: <strong style="color:var(--primary); font-size: 24px;" id="final-score">9.0</strong> / 10 Điểm<br>
+                <span style="font-size:16px; color:var(--text-muted)">Đúng <span id="correct-count">30</span>/<span id="result-total-q">30</span> câu</span>
+            </div>
+
+            <div style="font-style: italic; color: #4B5563;" id="feedback-message">Tuyệt vời!</div>
+
+            <div class="cert-footer">
+                <div id="ui-cert-date" style="color: var(--text-muted); font-size: 14px;">Ngày: ...</div>
+                <div class="cert-sign">
+                    <div style="margin-bottom: 40px; font-size: 14px; color: var(--text-muted)">Xác nhận bởi</div>
+                    <div id="ui-cert-signer" style="font-size: 18px; color: var(--primary)">Giáo Viên Bộ Môn</div>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="font-size: 18px; margin-bottom: 15px;">Phân tích câu làm sai:</h3>
+        <div class="wrong-list-container" id="wrong-list"></div>
+
+        <div style="display: flex; gap: 10px; flex-direction: column;">
+            <button class="btn" onclick="location.reload()">🔄 Làm lại / Về trang chủ</button>
+            <button class="btn btn-outline" onclick="showLeaderboard()">🏆 Xem Bảng Xếp Hạng</button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH 4: BẢNG XẾP HẠNG -->
+    <div id="leaderboard-screen" class="screen">
+        <h2 style="text-align: center; margin-bottom: 25px; color: var(--primary); font-size: 26px;">🏆 BẢNG XẾP HẠNG</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Hạng</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th></tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <tr><td colspan="4" style="text-align: center; padding: 30px;">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="btn" onclick="document.getElementById('leaderboard-screen').classList.remove('active'); document.getElementById('result-screen').classList.add('active');">⬅️ Quay lại Kết quả</button>
+    </div>
+
+    <!-- MÀN HÌNH 5: ADMIN (CÀI ĐẶT) -->
+    <div id="admin-screen" class="screen" style="overflow-y: auto;">
+        <h2 style="text-align: center; color: var(--primary); margin-bottom: 20px;">⚙️ CÀI ĐẶT GAME</h2>
+        
+        <div class="admin-section">
+            <h3>1. Cài Đặt Chung</h3>
+            <div class="input-group"><label>Tên Trò Chơi:</label><input type="text" id="cfg-title"></div>
+            <div class="input-group"><label>Chủ đề / Khối lớp:</label><input type="text" id="cfg-topic"></div>
+            <div class="form-row">
+                <div class="form-col"><label>Thời gian (Phút):</label><input type="number" id="cfg-time" min="1" max="180"></div>
+                <div class="form-col"><label>Màu Chủ Đạo:</label><input type="color" id="cfg-color" class="color-picker"></div>
+            </div>
+            <div class="input-group">
+                <label>Link Google App Script (Lưu điểm):</label>
+                <input type="text" id="cfg-script" placeholder="https://script.google.com/macros/s/...">
+            </div>
+            <div class="toggle-row">
+                <!-- Mặc định sẽ tắt ngẫu nhiên để theo đúng thứ tự 1-30 -->
+                <input type="checkbox" id="cfg-random"> <label for="cfg-random">Bật chế độ trộn ngẫu nhiên câu hỏi</label>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>2. Bảng Vinh Danh (Chứng nhận)</h3>
+            <div class="input-group"><label>Nội dung chứng nhận:</label><input type="text" id="cfg-cert-content"></div>
+            <div class="input-group"><label>Tên người ký (Giáo viên):</label><input type="text" id="cfg-cert-signer"></div>
+            <div class="toggle-row">
+                <input type="checkbox" id="cfg-show-date"> <label for="cfg-show-date">Hiển thị Ngày tháng năm hiện tại</label>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>3. Cấu Hình Danh Hiệu (4 Mức)</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 10px;">Thay đổi danh hiệu dựa trên tỉ lệ % câu đúng.</p>
+            <div id="cfg-ranks-container"></div>
+        </div>
+
+        <div class="admin-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #E5E7EB; padding-bottom: 5px;">
+                <h3 style="margin:0; border:none; padding:0;">4. Ngân Hàng Câu Hỏi</h3>
+                <button class="btn btn-success" style="width: auto; padding: 8px 15px; font-size: 14px;" onclick="openQuestionModal(-1)">+ Thêm Câu</button>
+            </div>
+            <p style="font-size: 14px; margin-bottom: 10px;">Tổng số: <strong id="admin-q-count">0</strong> câu.</p>
+            <div id="cfg-questions-list" style="max-height: 300px; overflow-y: auto; background: #FFF; border: 1px solid #CCC; padding: 10px; border-radius: 8px;"></div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 20px; margin-bottom: 40px;">
+            <button class="btn btn-outline" style="margin-top:0;" onclick="closeAdmin()">Hủy Bỏ</button>
+            <button class="btn" style="margin-top:0;" onclick="saveConfig()">💾 LƯU & ÁP DỤNG</button>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA CÂU HỎI -->
+    <div id="q-modal" style="display: none;">
+        <div class="q-modal-content">
+            <h3 id="q-modal-title" style="margin-bottom: 15px; color: var(--primary);">Thêm/Sửa Câu Hỏi</h3>
+            <div class="input-group"><label>Nội dung câu hỏi:</label><textarea id="modal-q-text" rows="3"></textarea></div>
+            <div class="input-group"><label>Đáp án A:</label><input type="text" id="modal-q-opt0"></div>
+            <div class="input-group"><label>Đáp án B:</label><input type="text" id="modal-q-opt1"></div>
+            <div class="input-group"><label>Đáp án C:</label><input type="text" id="modal-q-opt2"></div>
+            <div class="input-group"><label>Đáp án D:</label><input type="text" id="modal-q-opt3"></div>
+            
+            <div class="input-group">
+                <label>Giải thích đáp án (Hiển thị khi học sinh chọn):</label>
+                <textarea id="modal-q-exp" rows="3" placeholder="Nhập lời giải chi tiết giúp học sinh hiểu bài..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-col">
+                    <label style="font-weight:bold; margin-bottom: 5px; display:block;">Đáp án đúng:</label>
+                    <select id="modal-q-ans">
+                        <option value="0">A</option><option value="1">B</option>
+                        <option value="2">C</option><option value="3">D</option>
+                    </select>
+                </div>
+                <div class="form-col">
+                    <label style="font-weight:bold; margin-bottom: 5px; display:block;">Chủ đề (để nhận xét):</label>
+                    <input type="text" id="modal-q-topic" placeholder="Vd: DNA, RNA...">
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-outline" style="margin-top:0;" onclick="document.getElementById('q-modal').style.display='none'">Hủy</button>
+                <button class="btn" style="margin-top:0;" onclick="saveQuestionFromModal()">Lưu Câu Hỏi</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ==========================================
+    // DATA CƠ BẢN (NGÂN HÀNG 30 CÂU GỐC CÓ KÈM GIẢI THÍCH CHI TIẾT)
+    // ==========================================
+    const defaultQuestions = [
+        { q: "Câu 1: Phát biểu nào đúng về cơ chế tái bản DNA ở chạc chữ Y?", opts: ["A. Trên hai mạch khuôn, DNA polymerase tổng hợp hai mạch mới theo hai chiều ngược nhau.", "B. DNA polymerase di chuyển trên hai mạch khuôn của DNA mẹ theo cùng một chiều.", "C. DNA ligase nối các đoạn Okazaki trên mạch khuôn chiều 3’→5’.", "D. DNA polymerase chỉ bổ sung nucleotide vào đầu 3’ của đoạn mồi do primase tổng hợp"], ans: 3, topic: "Cơ chế tái bản DNA", exp: "Enzyme DNA polymerase chỉ có thể xúc tác kéo dài mạch mới bằng cách gắn nucleotide vào đầu 3'-OH tự do của đoạn mồi (tổng hợp mạch mới theo chiều 5' -> 3')." },
+        { q: "Câu 2: Quá trình nhân đôi của DNA ở tế bào nhân thực khác với quá trình nhân đôi của DNA ở tế bào nhân sơ như thế nào?", opts: ["A. Năng lượng tiêu tốn ít hơn.", "B. Diễn ra nhanh hơn.", "C. Có ít loại enzyme tham gia.", "D. Có nhiều đơn vị tái bản và có nhiều loại enzyme tham gia."], ans: 3, topic: "Nhân đôi DNA nhân sơ và nhân thực", exp: "Do DNA nhân thực rất dài và phức tạp, quá trình nhân đôi diễn ra tại nhiều điểm khởi đầu (nhiều đơn vị tái bản) cùng lúc và cần sự tham gia của hệ thống enzyme phức tạp hơn nhân sơ." },
+        { q: "Câu 3: Trong quá trình nhân đôi DNA, mạch đơn mới được tổng hợp liên tục trên mạch khuôn có chiều", opts: ["A. 3’ → 5’.", "B. 5’ → 3’.", "C. cả 2 mạch của DNA.", "D. không có chiều nhất định."], ans: 0, topic: "Chiều tổng hợp DNA", exp: "Enzyme DNA polymerase tổng hợp mạch mới theo chiều 5' -> 3'. Do đó, trên mạch khuôn có chiều 3' -> 5' (cùng chiều tháo xoắn), mạch mới sẽ được tổng hợp liên tục." },
+        { q: "Câu 4: Trong quá trình tái bản DNA ở sinh vật nhân sơ, enzyme RNA polymerase có chức năng", opts: ["A. nhận biết vị trí khởi đầu của đoạn DNA cần nhân đôi.", "B. tổng hợp đoạn RNA mồi có nhóm 3'-OH tự do.", "C. nối các đoạn Okazaki với nhau.", "D. tháo xoắn phân tử DNA"], ans: 1, topic: "Chức năng enzyme", exp: "Enzyme DNA polymerase không thể tự khởi đầu tổng hợp mạch mới. Nó cần enzyme primase (một loại RNA polymerase) tổng hợp đoạn mồi RNA ngắn để cung cấp đầu 3'-OH tự do." },
+        { q: "Câu 5: Cho các diễn biến của quá trình tái bản DNA như sau: (1) Hoàn thiện, đóng xoắn... (2) Enzyme DNA polymerase tổng hợp... (3) Enzyme ligase nối các đoạn Okazaki... (4) Quá trình tháo xoắn... Thứ tự đúng là:", opts: ["A. (3)→(2)→(4) → (1)", "B. (2) → (3) → (1) → (4)", "C. (4)→(1) → (2) → (3)", "D. (4)→(2) → (3) → (1)"], ans: 3, topic: "Quá trình tái bản DNA", exp: "Trình tự đúng là: Tháo xoắn tách 2 mạch (4) -> Tổng hợp mạch mới (2) -> Nối các đoạn Okazaki (3) -> Hoàn thiện tạo 2 DNA con (1)." },
+        { q: "Câu 6: Đặc điểm nào sau đây chỉ có ở quá trình tự nhân đôi DNA ở sinh vật nhân thực?", opts: ["A. Diễn ra theo nguyên tắc bán bảo tồn.", "B. Các đoạn Okazaki được nối lại với nhau nhờ enzyme nối ligase.", "C. Xảy ra ở nhiều điểm trong mỗi phân tử DNA tạo ra nhiều đơn vị nhân đôi.", "D. Diễn ra theo nguyên tắc bổ sung."], ans: 2, topic: "Đặc điểm nhân đôi DNA", exp: "Chỉ sinh vật nhân thực mới có DNA kích thước lớn, nên phải có nhiều điểm khởi đầu sao chép (nhiều đơn vị tái bản) để tăng tốc độ nhân đôi. Nhân sơ chỉ có 1 điểm khởi đầu." },
+        { q: "Câu 7: Một đoạn của phân tử DNA mang thông tin mã hóa cho một chuỗi polypeptide hay một phân tử RNA được gọi là", opts: ["A. codon.", "B. gene.", "C. anticodon.", "D. mã di truyền"], ans: 1, topic: "Khái niệm Gene", exp: "Theo định nghĩa, Gene là một đoạn của phân tử DNA mang thông tin mã hóa cho một sản phẩm xác định (chuỗi polypeptide hoặc RNA)." },
+        { q: "Câu 8: Mỗi gene mã hóa chuỗi polypeptide điển hình gồm các vùng theo trình tự là", opts: ["A. vùng điều hòa, vùng vận hành, vùng mã hóa.", "B. vùng điều hòa, vùng mã hóa, vùng kết thúc.", "C. vùng điều hòa, vùng vận hành, vùng kết thúc.", "D. vùng vận hành, vùng mã hóa, vùng kết thúc."], ans: 1, topic: "Cấu trúc của Gene", exp: "Cấu trúc một gene cấu trúc điển hình gồm 3 vùng theo thứ tự: Vùng điều hòa (đầu 3' mạch mã gốc) -> Vùng mã hóa -> Vùng kết thúc (đầu 5' mạch mã gốc)." },
+        { q: "Câu 9: Vùng kết thúc của gene là vùng", opts: ["A. mang tín hiệu khởi động và kiểm soát quá trình phiên mã.", "B. mang tín hiệu kết thúc quá trình phiên mã.", "C. quy định trình tự sắp xếp các amino acid.", "D. mang thông tin mã hóa các amino acid"], ans: 1, topic: "Cấu trúc của Gene", exp: "Vùng kết thúc nằm ở đầu 5' của mạch mã gốc, mang tín hiệu báo cho enzyme RNA polymerase biết để dừng quá trình phiên mã." },
+        { q: "Câu 10: Đặc điểm nào dưới đây mô tả về cấu trúc của mRNA?", opts: ["A. mRNA có cấu trúc mạch kép, dạng vòng, gồm A, T, G, C.", "B. mRNA có cấu trúc mạch kép, gồm A, T, G, C.", "C. mRNA có cấu trúc mạch đơn, gồm A, U, G, C.", "D. mRNA có cấu trúc mạch đơn, dạng thẳng, gồm A, U, G, C."], ans: 3, topic: "Cấu trúc RNA", exp: "mRNA (RNA thông tin) có cấu trúc mạch đơn, dạng thẳng (không cuộn gập) và được cấu tạo từ 4 loại nucleotide là Adenine (A), Uracil (U), Guanine (G), Cytosine (C)." },
+        { q: "Câu 11: Chọn trình tự thích hợp của các nucleotide trên RNA được tổng hợp từ một đoạn mạch khuôn 3’- AGC TTA GCA-5’.", opts: ["A. 3’-AGCUUAGCA-5’", "B. 5’-UCGAAUCGU-3’", "C. 3’-AGCTTAGCA-5’", "D. 5’-TCGAATCGT-3’"], ans: 1, topic: "Cơ chế phiên mã", exp: "Theo nguyên tắc bổ sung trong phiên mã: A liên kết với U, G với C, T với A. Từ mạch khuôn 3'- AGC TTA GCA -5' sẽ tổng hợp ra RNA có chiều ngược lại là 5'- UCG AAU CGU -3'." },
+        { q: "Câu 12: Vùng điều hòa của gene là vùng", opts: ["A. quy định trình tự sắp xếp các amino acid.", "B. mang tín hiệu khởi động và kiểm soát quá trình phiên mã.", "C. mang thông tin mã hóa các amino acid", "D. mang tín hiệu kết thúc phiên mã"], ans: 1, topic: "Cấu trúc của Gene", exp: "Vùng điều hòa nằm ở đầu 3' của mạch mã gốc, nơi chứa trình tự nhận biết đặc hiệu giúp enzyme RNA polymerase bám vào để khởi động và kiểm soát phiên mã." },
+        { q: "Câu 13: Hệ gene là tập hợp tất cả", opts: ["A. các bào quan trong tế bào của một sinh vật.", "B. vật chất di truyền (DNA) có trong tế bào của một sinh vật.", "C. RNA trong tế bào của một sinh vật.", "D. plasmid trong tế bào của một sinh vật."], ans: 1, topic: "Khái niệm Hệ gene", exp: "Hệ gene (Genome) là toàn bộ tập hợp vật chất di truyền (các phân tử DNA) có trong tế bào của một sinh vật, bao gồm cả trong nhân và ngoài tế bào chất." },
+        { q: "Câu 14: Ở sinh vật nhân thực, gene phân mảnh có đặc điểm là:", opts: ["A. vùng mã hóa chỉ gồm các đoạn exon.", "B. vùng mã hóa gồm các đoạn intron.", "C. vùng mã hóa không liên tục, xen kẽ.", "D. chỉ gồm các đoạn không mã hóa."], ans: 2, topic: "Gene phân mảnh", exp: "Gene phân mảnh (ở nhân thực) có vùng mã hóa không liên tục, bao gồm các đoạn mã hóa amino acid (exon) nằm xen kẽ với các đoạn không mã hóa (intron)." },
+        { q: "Câu 15: Loại RNA nào đóng vai trò vận chuyển amino acid?", opts: ["A. mRNA.", "B. tRNA.", "C. rRNA.", "D. tiền mRNA."], ans: 1, topic: "Các loại RNA", exp: "tRNA (RNA vận chuyển - transfer RNA) có chức năng mang các amino acid tự do trong tế bào chất đến ribosome để tổng hợp chuỗi polypeptide." },
+        { q: "Câu 16: Trong phiên mã, enzyme RNA polymerase bám vào:", opts: ["A. vùng mã hóa của gene.", "B. vùng kết thúc của gene.", "C. vùng điều hòa của gene.", "D. phân tử mRNA trưởng thành"], ans: 2, topic: "Cơ chế phiên mã", exp: "Để bắt đầu phiên mã, enzyme RNA polymerase phải nhận biết và bám vào trình tự nucleotide đặc thù tại vùng điều hòa của gene." },
+        { q: "Câu 17: mRNA trưởng thành ở sinh vật nhân thực được tạo ra nhờ:", opts: ["A. cắt intron, nối exon.", "B. giữ lại toàn bộ các đoạn intron.", "C. nhân đôi từ mạch gốc DNA.", "D. dịch mã trực tiếp từ DNA"], ans: 0, topic: "Xử lý RNA", exp: "Sau khi phiên mã tạo ra tiền mRNA, tế bào nhân thực có quá trình cắt bỏ các đoạn intron (không mã hóa) và nối các đoạn exon lại với nhau để tạo thành mRNA trưởng thành." },
+        { q: "Câu 18: Ribosome là cấu trúc được tạo bởi protein và:", opts: ["A. mRNA.", "B. tRNA.", "C. rRNA.", "D. DNA."], ans: 2, topic: "Cấu trúc Ribosome", exp: "Ribosome là bào quan thực hiện tổng hợp protein, được cấu tạo từ 2 thành phần chính: protein ribosome và rRNA (RNA ribosom)." },
+        { q: "Câu 19: Sản phẩm của quá trình phiên mã là:", opts: ["A. chuỗi polypeptide.", "B. phân tử RNA.", "C. phân tử DNA", "D. amino acid."], ans: 1, topic: "Cơ chế phiên mã", exp: "Phiên mã (transcription) là quá trình tổng hợp RNA (mRNA, tRNA, rRNA) dựa trên mạch khuôn của phân tử DNA." },
+        { q: "Câu 20: Loại base nào không có trong cấu trúc RNA?", opts: ["A. Adenine.", "B. Thymine.", "C. Guanine.", "D. Cytosine"], ans: 1, topic: "Cấu trúc RNA", exp: "Phân tử RNA được cấu trúc từ 4 loại nucleotide là A, U, G, C. Trong RNA, Uracil (U) thay thế cho Thymine (T) có mặt ở DNA." },
+        { q: "Câu 21: Sự khác biệt giữa gene nhân sơ và nhân thực:", opts: ["A. nhân sơ thường là gene phân mảnh.", "B. nhân thực thường là gene không phân mảnh.", "C. nhân sơ thường là gene không phân mảnh.", "D. nhân thực không có vùng mã hóa."], ans: 2, topic: "So sánh Gene", exp: "Hầu hết gene ở sinh vật nhân sơ là gene không phân mảnh (vùng mã hóa liên tục), trong khi ở sinh vật nhân thực chủ yếu là gene phân mảnh (exon xen kẽ intron)." },
+        { q: "Câu 22: Enzyme xúc tác tổng hợp RNA là:", opts: ["A. DNA polymerase.", "B. RNA polymerase.", "C. Enzyme restrictase.", "D. Enzyme ligase."], ans: 1, topic: "Enzyme di truyền", exp: "Enzyme chính xúc tác cho quá trình tháo xoắn DNA và tổng hợp nên chuỗi RNA là RNA polymerase." },
+        { q: "Câu 23: Chiều tổng hợp mạch RNA là:", opts: ["A. 3’ → 5’.", "B. 5’ → 3’.", "C. 3’ → 3’.", "D. 5’ → 5’."], ans: 1, topic: "Chiều phiên mã", exp: "Tương tự như tái bản DNA, enzyme RNA polymerase luôn tổng hợp mạch RNA mới theo chiều từ 5' đến 3' (trượt trên mạch khuôn 3' -> 5')." },
+        { q: "Câu 24: Anticodon là trình tự 3 nucleotide trên:", opts: ["A. DNA.", "B. mRNA.", "C. tRNA.", "D. rRNA"], ans: 2, topic: "Mã di truyền", exp: "Anticodon (bộ ba đối mã) là trình tự 3 nucleotide nằm trên phân tử tRNA, có khả năng bắt cặp bổ sung với codon trên mRNA." },
+        { q: "Câu 25: Mũ 5’ và đuôi poly-A có tác dụng:", opts: ["A. bảo vệ mRNA trưởng thành.", "B. ngăn chặn quá trình dịch mã.", "C. làm thay đổi trình tự codon.", "D. giúp ribosome bám chặt DNA."], ans: 0, topic: "Cấu trúc mRNA", exp: "Ở nhân thực, mũ 5' và đuôi poly-A giúp bảo vệ mRNA trưởng thành khỏi các enzyme phân hủy trong tế bào chất, đồng thời giúp ribosome nhận biết để dịch mã." },
+        { q: "Câu 26: Khi nào quá trình phiên mã kết thúc?", opts: ["A. Gặp tín hiệu ở vùng kết thúc.", "B. Gặp bộ ba mở đầu AUG.", "C. Ribosome rời khỏi mRNA.", "D. Amino acid đã hết"], ans: 0, topic: "Cơ chế phiên mã", exp: "Enzyme RNA polymerase sẽ dừng lại và giải phóng phân tử RNA khi nó di chuyển đến trình tự tín hiệu kết thúc nằm ở vùng kết thúc của gene." },
+        { q: "Câu 27: Liên kết nối giữa các nucleotide trong một mạch DNA tạo nên chuỗi polynucleotide là liên kết", opts: ["A. peptide.", "B. phosphodiester.", "C. ion.", "D. hydrogen."], ans: 1, topic: "Cấu trúc DNA", exp: "Các nucleotide liền kề trên một mạch đơn DNA được liên kết với nhau bằng liên kết cộng hóa trị (cụ thể là liên kết phosphodiester) rất bền vững." },
+        { q: "Câu 28: Trong quá trình nhân đôi DNA, enzyme xúc tác nối các đoạn Okazaki là", opts: ["A. RNA polymerase.", "B. restrictase.", "C. ligase.", "D. DNA polymerase"], ans: 2, topic: "Enzyme nhân đôi DNA", exp: "Trên mạch tổng hợp gián đoạn, các đoạn ngắn Okazaki sau khi được thay thế mồi RNA sẽ được enzyme Ligase nối lại thành một mạch liên tục." },
+        { q: "Câu 29: Khi nói về quá trình tái bản DNA, phát biểu nào sau đây là sai?", opts: ["A. Nhờ các enzyme tháo xoắn, hai mạch đơn của DNA tách nhau dần.", "B. Diễn ra theo nguyên tắc bổ sung và bán bảo toàn.", "C. Enzyme DNA polymerase tổng hợp mạch mới theo chiều 3’ → 5’.", "D. Enzyme ligase nối các đoạn Okazaki thành mạch hoàn chỉnh."], ans: 2, topic: "Cơ chế tái bản DNA", exp: "Phát biểu C sai. Enzyme DNA polymerase chỉ tổng hợp mạch mới theo chiều 5' -> 3'. Nó trượt trên mạch khuôn theo chiều 3' -> 5'." },
+        { q: "Câu 30: Có bao nhiêu phát biểu đúng về DNA ở tế bào nhân thực? (1) Tồn tại trong nhân và tế bào chất. (2) Đột biến chỉ tác động DNA trong nhân. (3) DNA nhân mạch thẳng, tế bào chất mạch vòng. (4) Giảm phân hàm lượng DNA giảm đi một nửa đều đặn.", opts: ["A. 3.", "B. 1.", "C. 2.", "D. 4."], ans: 2, topic: "Đặc điểm DNA nhân thực", exp: "Có 2 phát biểu đúng là (1) và (3). Phát biểu (2) sai vì đột biến tác động lên mọi DNA; Phát biểu (4) sai vì DNA tế bào chất phân chia không đều đặn." }
+    ];
+
+    const defaultConfig = {
+        title: "THÁM TỬ DI TRUYỀN",
+        topic: "Sinh học Phân tử & Di truyền",
+        timeLimit: 40,
+        primaryColor: "#4F46E5",
+        scriptUrl: "https://script.google.com/macros/s/AKfycbzQLYkLS5C3WjbhT8HtfssoSeX7XewAn4CNyRSA_ol2SCvkym8_cxMxWPSzLltuF_1ARw/exec",
+        randomize: false, // Mặc định FALSE để câu hỏi theo đúng trình tự từ 1 đến 30
+        certContent: "Đã xuất sắc hoàn thành nhiệm vụ và bài kiểm tra",
+        certSigner: "Giáo Viên Bộ Môn",
+        showDate: true,
+        ranks: [
+            { minPercent: 90, title: "🏆 THÁM TỬ TÀI BA", msg: "Tuyệt đỉnh! Kiến thức của em rất vững vàng." },
+            { minPercent: 70, title: "⭐ THÁM TỬ TRIỂN VỌNG", msg: "Rất tốt! Em đã nắm được trọng tâm bài học." },
+            { minPercent: 50, title: "🔍 THỰC TẬP SINH", msg: "Đạt! Hãy cố gắng ôn tập thêm nhé." },
+            { minPercent: 0,  title: "📝 LÍNH MỚI", msg: "Em cần xem lại tài liệu kỹ hơn nhé!" }
+        ],
+        questions: [...defaultQuestions]
+    };
+
+    // Đổi tên key localStorage để bắt buộc update sang bản có Giải thích chi tiết
+    let config = JSON.parse(localStorage.getItem('gameConfig_V3'));
+    if (!config || !config.questions || config.questions.length < 10) {
+        config = JSON.parse(JSON.stringify(defaultConfig));
+        localStorage.setItem('gameConfig_V3', JSON.stringify(config));
+    }
+    
+    if(!config.scriptUrl) config.scriptUrl = defaultConfig.scriptUrl;
+
+    // ==========================================
+    // KHỞI TẠO GIAO DIỆN TỪ CONFIG
+    // ==========================================
+    function applyConfigToUI() {
+        document.documentElement.style.setProperty('--primary', config.primaryColor);
+        document.getElementById('ui-game-title').innerText = config.title;
+        document.getElementById('ui-game-topic').innerText = `Chủ đề: ${config.topic}`;
+        document.getElementById('time-display').innerText = `${config.timeLimit}:00`;
+        document.getElementById('ui-cert-content').innerText = config.certContent;
+        document.getElementById('ui-cert-signer').innerText = config.certSigner;
+        
+        if(config.showDate) {
+            const today = new Date();
+            document.getElementById('ui-cert-date').innerText = `Ngày ${today.getDate()} tháng ${today.getMonth()+1} năm ${today.getFullYear()}`;
+        } else {
+            document.getElementById('ui-cert-date').innerText = "";
+        }
+    }
+    applyConfigToUI();
+
+    // ==========================================
+    // TRẠNG THÁI GAME & AUDIO
+    // ==========================================
+    let gameQuestions = [];
+    let currentQ = 0, score = 0, wrongList = [];
+    let timer = null, timeRemaining = config.timeLimit * 60;
+    let player = { name: "", class: "" };
+    
+    let audioCtx;
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSound(type) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'wrong') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'win') {
+            const notes = [440, 554, 659, 880];
+            notes.forEach((freq, i) => {
+                const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                o.connect(g); g.connect(audioCtx.destination);
+                o.type = 'triangle'; o.frequency.value = freq;
+                g.gain.setValueAtTime(0, audioCtx.currentTime + i*0.15);
+                g.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + i*0.15 + 0.05);
+                g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i*0.15 + 0.3);
+                o.start(audioCtx.currentTime + i*0.15); o.stop(audioCtx.currentTime + i*0.15 + 0.4);
+            });
+        }
+    }
+
+    // ==========================================
+    // LOGIC CHƠI GAME
+    // ==========================================
+    function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.style.background = type === "success" ? "var(--secondary)" : "var(--danger)";
+        toast.style.display = "block";
+        setTimeout(() => toast.style.display = "none", 4000);
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startGame() {
+        const nameInput = document.getElementById('playerName').value.trim();
+        const classInput = document.getElementById('playerClass').value.trim();
+        if (!nameInput || !classInput) { showToast("Vui lòng nhập Họ tên và Lớp!", "error"); return; }
+        if (config.questions.length === 0) { showToast("Chưa có câu hỏi trong ngân hàng!", "error"); return; }
+
+        document.getElementById('btn-start').disabled = true;
+        initAudio();
+        
+        player.name = nameInput;
+        player.class = classInput;
+
+        gameQuestions = JSON.parse(JSON.stringify(config.questions));
+        if (config.randomize) shuffleArray(gameQuestions);
+
+        timeRemaining = config.timeLimit * 60;
+        currentQ = 0; score = 0; wrongList = [];
+
+        setTimeout(() => {
+            switchScreen('game-screen');
+            startTimer();
+            renderQuestion();
+        }, 300);
+    }
+
+    function startTimer() {
+        document.getElementById('q-total').innerText = gameQuestions.length;
+        timer = setInterval(() => {
+            timeRemaining--;
+            let m = Math.floor(timeRemaining / 60); let s = timeRemaining % 60;
+            document.getElementById('time-display').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+            if (timeRemaining <= 0) { clearInterval(timer); endGame(); }
+        }, 1000);
+    }
+
+    function renderQuestion() {
+        const qData = gameQuestions[currentQ];
+        document.getElementById('q-current').innerText = currentQ + 1;
+        document.getElementById('progress-bar').style.width = `${(currentQ / gameQuestions.length) * 100}%`;
+        document.getElementById('question-content').innerText = qData.q;
+        
+        const optsContainer = document.getElementById('options-container');
+        optsContainer.innerHTML = '';
+        
+        qData.opts.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option'; btn.innerText = opt;
+            btn.onclick = () => handleAnswer(btn, index, parseInt(qData.ans));
+            optsContainer.appendChild(btn);
+        });
+
+        document.getElementById('next-btn-container').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+    }
+
+    function handleAnswer(btn, selectedIdx, correctIdx) {
+        const buttons = document.querySelectorAll('.option');
+        buttons.forEach(b => b.disabled = true);
+
+        if (selectedIdx === correctIdx) {
+            btn.classList.add('correct'); score++; playSound('correct');
+        } else {
+            btn.classList.add('wrong'); buttons[correctIdx].classList.add('correct');
+            wrongList.push(gameQuestions[currentQ]); playSound('wrong');
+        }
+
+        // Lấy giải thích từ dữ liệu, nếu không có thì hiện mặc định
+        const exp = document.getElementById('explanation');
+        const detailExp = gameQuestions[currentQ].exp || `Phương án đúng là đáp án số ${correctIdx + 1}.`;
+        exp.innerHTML = `<strong>Phân tích:</strong> ${detailExp}`;
+        exp.style.display = 'block';
+        
+        document.getElementById('next-btn-container').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < gameQuestions.length) renderQuestion();
+        else endGame();
+    }
+
+    // ==========================================
+    // KẾT THÚC GAME & XÉT DANH HIỆU
+    // ==========================================
+    function endGame() {
+        clearInterval(timer);
+        switchScreen('result-screen');
+        playSound('win');
+        
+        const totalQ = gameQuestions.length;
+        const ptsPerQ = 10 / totalQ;
+        const finalScore = (score * ptsPerQ).toFixed(1); 
+        const percent = Math.round((score / totalQ) * 100);
+        
+        document.getElementById('final-score').innerText = finalScore;
+        document.getElementById('correct-count').innerText = score;
+        document.getElementById('result-total-q').innerText = totalQ;
+        document.getElementById('info-name').innerText = player.name;
+        document.getElementById('info-class').innerText = player.class;
+
+        // Xếp hạng
+        let rankObj = config.ranks[config.ranks.length - 1];
+        for(let i = 0; i < config.ranks.length; i++) {
+            if(percent >= config.ranks[i].minPercent) { rankObj = config.ranks[i]; break; }
+        }
+        
+        document.getElementById('cert-rank-title').innerText = rankObj.title;
+        document.getElementById('feedback-message').innerText = rankObj.msg;
+
+        // Render câu sai & Lọc chủ đề
+        const wlContainer = document.getElementById('wrong-list');
+        if (wrongList.length === 0) {
+            wlContainer.innerHTML = "<p style='text-align:center; color: var(--secondary); font-weight:bold;'>Chúc mừng! Em đã trả lời đúng 100%.</p>";
+            triggerConfetti(); 
+        } else {
+            if(percent >= 70) triggerConfetti(); 
+            wlContainer.innerHTML = wrongList.map(w => `
+                <div class="wrong-item">
+                    <strong>${w.q}</strong><br>
+                    <span class="support-tag">Cần ôn tập: ${w.topic}</span>
+                </div>
+            `).join('');
+        }
+
+        let uniqueTopics = [...new Set(wrongList.map(w => w.topic))].join(", ");
+        submitToGoogleSheet(finalScore, uniqueTopics);
+    }
+
+    // ==========================================
+    // GOOGLE SHEETS TÍCH HỢP
+    // ==========================================
+    function submitToGoogleSheet(finalScore, supportTopics) {
+        if (!config.scriptUrl || config.scriptUrl.trim() === "") return;
+
+        const wrongQsText = wrongList.length === 0 ? "Không sai câu nào" : wrongList.map(w => w.q).join(" \n ");
+
+        const data = new URLSearchParams();
+        data.append('timestamp', new Date().toISOString());
+        data.append('name', player.name);
+        data.append('className', player.class);
+        data.append('correct', score);
+        data.append('total', gameQuestions.length);
+        data.append('score', finalScore);
+        data.append('wrongList', wrongQsText);
+        data.append('needSupport', supportTopics || "Không cần");
+        data.append('comment', document.getElementById('cert-rank-title').innerText);
+
+        fetch(config.scriptUrl, {
+            method: 'POST', mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: data
+        }).then(() => showToast("Kết quả đã được lưu.", "success"))
+          .catch(() => showToast("Chưa lưu được dữ liệu, vui lòng thử lại.", "error"));
+    }
+
+    async function showLeaderboard() {
+        switchScreen('leaderboard-screen');
+        const tbody = document.getElementById('leaderboard-body');
+        
+        if (!config.scriptUrl || config.scriptUrl.trim() === "") {
+            tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;color:red'>Giáo viên chưa cấu hình Link Google Script.</td></tr>";
+            return;
+        }
+
+        try {
+            const response = await fetch(config.scriptUrl);
+            const textData = await response.text();
+            let data = JSON.parse(textData);
+
+            let sortedData = data.filter(d => d.name && d.score !== undefined)
+                                 .sort((a, b) => parseFloat(b.score) - parseFloat(a.score))
+                                 .slice(0, 10);
+
+            tbody.innerHTML = '';
+            if(sortedData.length === 0) { tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;'>Chưa có dữ liệu.</td></tr>"; return; }
+
+            sortedData.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                const isCurrentPlayer = String(row.name).toLowerCase() === String(player.name).toLowerCase() && 
+                                        String(row.className).toLowerCase() === String(player.class).toLowerCase();
+                if (isCurrentPlayer) tr.classList.add('current-player-row');
+
+                let rankStr = index + 1;
+                if (index === 0) rankStr = '🥇 1'; else if (index === 1) rankStr = '🥈 2'; else if (index === 2) rankStr = '🥉 3';
+
+                tr.innerHTML = `<td class="rank-${index + 1}">${rankStr}</td>
+                                <td style="font-weight:${isCurrentPlayer?'bold':'normal'}">${row.name}</td>
+                                <td>${row.className}</td>
+                                <td style="font-weight:bold; color:var(--primary)">${row.score}</td>`;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            tbody.innerHTML = "<tr><td colspan='4' style='text-align:center;color:red'>Không thể tải Bảng Xếp Hạng. Vui lòng kiểm tra lại đường link Script.</td></tr>";
+        }
+    }
+
+    // ==========================================
+    // ADMIN PANEL (QUẢN TRỊ GAME)
+    // ==========================================
+    let editingIndex = -1;
+
+    function openAdmin() {
+        document.getElementById('cfg-title').value = config.title;
+        document.getElementById('cfg-topic').value = config.topic;
+        document.getElementById('cfg-time').value = config.timeLimit;
+        document.getElementById('cfg-color').value = config.primaryColor;
+        document.getElementById('cfg-script').value = config.scriptUrl;
+        document.getElementById('cfg-random').checked = config.randomize;
+        
+        document.getElementById('cfg-cert-content').value = config.certContent;
+        document.getElementById('cfg-cert-signer').value = config.certSigner;
+        document.getElementById('cfg-show-date').checked = config.showDate;
+
+        const ranksHtml = config.ranks.map((r, i) => `
+            <div style="background:#FFF; padding:10px; border:1px solid #CCC; margin-bottom:10px; border-radius:8px;">
+                <div class="form-row">
+                    <div class="form-col" style="flex:0.3"><label>% Đúng >=</label><input type="number" id="rank-min-${i}" value="${r.minPercent}"></div>
+                    <div class="form-col"><label>Danh hiệu</label><input type="text" id="rank-title-${i}" value="${r.title}"></div>
+                </div>
+                <input type="text" id="rank-msg-${i}" value="${r.msg}" placeholder="Lời khen..." style="margin-top:5px; padding:8px;">
+            </div>
+        `).join('');
+        document.getElementById('cfg-ranks-container').innerHTML = ranksHtml;
+
+        renderAdminQuestions();
+        switchScreen('admin-screen');
+    }
+
+    function renderAdminQuestions() {
+        document.getElementById('admin-q-count').innerText = config.questions.length;
+        const qList = document.getElementById('cfg-questions-list');
+        if(config.questions.length === 0) {
+            qList.innerHTML = "<div style='text-align:center; padding:10px;'>Chưa có câu hỏi nào.</div>"; return;
+        }
+        
+        qList.innerHTML = config.questions.map((q, i) => `
+            <div class="q-list-item">
+                <div style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:10px;">
+                    <strong>Câu ${i+1}:</strong> ${q.q}
+                </div>
+                <div class="q-actions">
+                    <button class="btn-edit" onclick="openQuestionModal(${i})">Sửa</button>
+                    <button class="btn-del" onclick="deleteQuestion(${i})">Xóa</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function deleteQuestion(index) {
+        if(confirm("Bạn có chắc chắn muốn xóa câu này?")) {
+            config.questions.splice(index, 1);
+            renderAdminQuestions();
+        }
+    }
+
+    function openQuestionModal(index) {
+        editingIndex = index;
+        const modal = document.getElementById('q-modal');
+        if(index >= 0) {
+            document.getElementById('q-modal-title').innerText = `Sửa Câu Hỏi ${index + 1}`;
+            const q = config.questions[index];
+            document.getElementById('modal-q-text').value = q.q;
+            document.getElementById('modal-q-opt0').value = q.opts[0] || "";
+            document.getElementById('modal-q-opt1').value = q.opts[1] || "";
+            document.getElementById('modal-q-opt2').value = q.opts[2] || "";
+            document.getElementById('modal-q-opt3').value = q.opts[3] || "";
+            document.getElementById('modal-q-ans').value = q.ans;
+            document.getElementById('modal-q-topic').value = q.topic || "";
+            document.getElementById('modal-q-exp').value = q.exp || ""; // Hiển thị lời giải thích
+        } else {
+            document.getElementById('q-modal-title').innerText = `Thêm Câu Hỏi Mới`;
+            document.getElementById('modal-q-text').value = "";
+            document.getElementById('modal-q-opt0').value = "A. ";
+            document.getElementById('modal-q-opt1').value = "B. ";
+            document.getElementById('modal-q-opt2').value = "C. ";
+            document.getElementById('modal-q-opt3').value = "D. ";
+            document.getElementById('modal-q-ans').value = "0";
+            document.getElementById('modal-q-topic').value = "Kiến thức chung";
+            document.getElementById('modal-q-exp').value = ""; // Xóa trắng lời giải thích
+        }
+        modal.style.display = 'flex';
+    }
+
+    function saveQuestionFromModal() {
+        const text = document.getElementById('modal-q-text').value.trim();
+        const o0 = document.getElementById('modal-q-opt0').value.trim();
+        const o1 = document.getElementById('modal-q-opt1').value.trim();
+        const o2 = document.getElementById('modal-q-opt2').value.trim();
+        const o3 = document.getElementById('modal-q-opt3').value.trim();
+        const ans = document.getElementById('modal-q-ans').value;
+        const topic = document.getElementById('modal-q-topic').value.trim();
+        const exp = document.getElementById('modal-q-exp').value.trim();
+
+        if(!text || !o0 || !o1) { alert("Vui lòng nhập đủ nội dung câu hỏi và ít nhất 2 đáp án!"); return; }
+
+        const newQ = {
+            q: text,
+            opts: [o0, o1, o2, o3].filter(o => o !== ""), 
+            ans: parseInt(ans),
+            topic: topic,
+            exp: exp // Lưu lời giải thích
+        };
+
+        if(editingIndex >= 0) config.questions[editingIndex] = newQ;
+        else config.questions.push(newQ);
+
+        document.getElementById('q-modal').style.display = 'none';
+        renderAdminQuestions();
+    }
+
+    function saveConfig() {
+        config.title = document.getElementById('cfg-title').value.trim() || defaultConfig.title;
+        config.topic = document.getElementById('cfg-topic').value.trim();
+        config.timeLimit = parseInt(document.getElementById('cfg-time').value) || 40;
+        config.primaryColor = document.getElementById('cfg-color').value;
+        config.scriptUrl = document.getElementById('cfg-script').value.trim();
+        config.randomize = document.getElementById('cfg-random').checked;
+        
+        config.certContent = document.getElementById('cfg-cert-content').value.trim();
+        config.certSigner = document.getElementById('cfg-cert-signer').value.trim();
+        config.showDate = document.getElementById('cfg-show-date').checked;
+
+        for(let i=0; i<4; i++) {
+            config.ranks[i].minPercent = parseInt(document.getElementById(`rank-min-${i}`).value) || 0;
+            config.ranks[i].title = document.getElementById(`rank-title-${i}`).value.trim();
+            config.ranks[i].msg = document.getElementById(`rank-msg-${i}`).value.trim();
+        }
+        config.ranks.sort((a,b) => b.minPercent - a.minPercent);
+
+        localStorage.setItem('gameConfig_V3', JSON.stringify(config));
+        
+        showToast("Lưu cấu hình thành công!", "success");
+        setTimeout(() => location.reload(), 1000); 
+    }
+
+    function closeAdmin() { switchScreen('start-screen'); }
+
+    // ==========================================
+    // HIỆU ỨNG CONFETTI (PHÁO GIẤY TRÊN CANVAS)
+    // ==========================================
+    function triggerConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+
+        const pieces = []; const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4CAF50', '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800', '#FF5722'];
+
+        for (let i = 0; i < 150; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 5, h: Math.random() * 5 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speedY: Math.random() * 3 + 2, speedX: Math.random() * 2 - 1,
+                rot: Math.random() * 360, rotSpeed: Math.random() * 5 - 2.5
+            });
+        }
+
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+            pieces.forEach(p => {
+                p.y += p.speedY; p.x += p.speedX; p.rot += p.rotSpeed;
+                if (p.y < canvas.height) active = true;
+                ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+                ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+            });
+            if (active) requestAnimationFrame(update);
+            else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        update();
+    }
+</script>
+</body>
+</html>
